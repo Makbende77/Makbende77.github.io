@@ -1,0 +1,53 @@
+@media screen and (max-width:768px){
+    .offer-block{
+        display: none !important;
+    }
+    .left-box{
+        text-align: center;
+    }
+    .cart-img{
+        margin-right: 400px;
+    }
+
+    .container-main{
+        flex-direction: column-reverse;
+    }
+    .carousel-section{
+        display: none;
+    }
+    .cartimg{
+        margin-right: 150px;
+    }
+    .reg-main{
+        display: block;
+        padding: 5px;
+    }
+    .registration-form{
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .form-layer, .verify{
+        width: 80%;
+        margin-left: 20px;
+    }
+    .verify input{
+        width: 90%;
+        margin-left: 30px;
+        
+    }
+    .reg-img{
+        display: none;
+    }
+    .form-2 input{
+        margin-right: 100px;
+    }
+    .Log-in-form{
+        margin-left: 0;
+    }
+    .img-list{
+        display: flex;
+        flex-wrap: wrap;
+     
+    }
+    
+}

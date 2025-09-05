@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <header class="mb-2">
+        <nav class="navbar navbar-expand-lg bg-dark  opacity-75 fixed-top main-nav">
+            <div class="container-fluid">
+                <a class="navbar-brand text text-white fw-bold fs-2" href="index.html">Smart Tech</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav text text-white me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active text text-white" aria-current="page" href="Registration.html"><i
+                                    class="fa fa-user-circle fw-bold ms-3 fs-2 text text-white "></i></a>
+                        </li>
+                        <li class="nav-item verif">
+                            <a class="nav-link text text-white fw-bold verif" href="Login.html" id="login">Log-in</a>
+                        </li>
+                        <li class="nav-item logout">
+                            <button class="logout btn btn-outline-secondary  mt-2 ms-4" type="button"
+                                onclick="logout()">Log-out</button>
+                        </li>
+
+                    </ul>
+                    <div class="navbar-nav  me-3 cart-img">
+                        <div>
+                            <a class="nav-link  text text-white text-center fs-4 cart-img " href="cart.html">
+                                <i class="fa fa-shopping-cart" style="font-size:40px; color:red;"></i></a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+    <section class="container pr-box" style="margin-top: 100px; width: 100%;">
+
+    </section>
+
+
+    <div class="container" aria-col="form-select">
+        <hr>
+        <select class="rate-inp"  id="rate">
+            <option value="0" disabled selected>Select rate point</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select>
+        <button onclick="rate()" class="btn btn-success  rate-btn">OK</button>
+    </div>
+
+    <footer class="bg-dark opacity-75 p-5 w-100 text-white mt-3">
+        <p class="text-center">&copy; Copyright, 2025. Maka Bendeliani</p>
+    </footer>
+
+    <script>
+        var urlSearch = new URLSearchParams(window.location.search);
+
+        axios.get("https://api.everrest.educata.dev/shop/products/id/" + urlSearch.get("id")).then(function (response) {
+            var product = response.data;
+
+            var col = document.createElement("div");
+            col.className = "col-md-8 col-12";
+
+            var card = document.createElement("div");
+            card.className = "card border bg-white mb-3 p-4";
+
+            var cardBody = document.createElement("div");
+            cardBody.className = "card-body";
+
+            var image = document.createElement("img");
+            image.className="d-flex justify-content-center primg";
+            image.src = product.thumbnail;
+            image.setAttribute("width", "400px");
+            image.setAttribute("height", "350px")
+
+            var h4 = document.createElement("h4");
+            h4.className = "mt-4";
+            h4.textContent = product.title;
+
+            var price = document.createElement("p");
+            price.innerHTML = "<strong>Price: </strong>$" + product.price.current;
+
+            var date = document.createElement("p");
+            date.innerHTML = "<strong>Issue date: </strong>" + product.issueDate.split("T")[0];
+
+            var addToCart = document.createElement("button");
+            addToCart.setAttribute("id", "addcart");
+            addToCart.className = "btn prod-btn";
+            addToCart.setAttribute("data-id", product._id);
+            addToCart.textContent = "Add to cart";
+
+
+            addToCart.addEventListener("click", function () {
+                var productId = this.getAttribute("data-id");
+                var token = localStorage.getItem("token");
+
+                if (!token) {
+                alert("Please login first");
+                return;
+                }
+
+                function addToCart(productId, quantity = 1) {
+                    axios.patch(
+                        "https://api.everrest.educata.dev/shop/cart/product",
+                        { id: productId, quantity: quantity },
+                        { headers: { Authorization: "Bearer " + token } }
+                    ).then(function () {
+                        alert("Product added to cart!");
+                        window.location.replace("cart.html");
+
+                    }).catch(function (error) {
+                        console.log("PATCH error:", error.response?.data || error.message);
+
+                        // თუ error-ში წერია "use patch endpoint" — მაშინ POST-ს არ ვცდით
+                        if (!error.response?.data?.error?.toLowerCase().includes("use patch")) {
+                            axios.post(
+                            "https://api.everrest.educata.dev/shop/cart/product",
+                            { id: productId, quantity: quantity },
+                            { headers: { Authorization: "Bearer " + token } }
+                            ).then(function () {
+                                alert("Cart created and product added!");
+                            }).catch(function (postError) {
+                                console.log("POST error:", postError.response?.data || postError.message);
+                                const message = postError.response?.data?.error || "Something went wrong.";
+                                alert("Failed to add to cart: " + message);
+                            });
+                        }
+                    });
+                }
+
+                addToCart(productId);
+            });
+
+            var description = document.createElement("p");
+            description.textContent = product.description;
+
+            var imageRow = document.createElement("div");
+            imageRow.className = "d-flex gap-3 justify-content-center img-list";
+
+            product.images.forEach(function (image) {
+                var img = document.createElement("img");
+                img.className = "img-thumbnail";
+                img.src = image;
+                img.setAttribute("width", "150px");
+                img.setAttribute("height", "150px");
+
+                imageRow.appendChild(img);
+            });
+
+            cardBody.appendChild(image);
+            cardBody.appendChild(h4);
+            cardBody.appendChild(description);
+            cardBody.appendChild(date);
+            cardBody.appendChild(price);
+            cardBody.appendChild(addToCart);
+            card.appendChild(cardBody);
+            card.appendChild(imageRow);
+            col.appendChild(card);
+
+            document.getElementsByTagName("section")[0].appendChild(col);
+        }).catch(function (error) {
+            console.log(error);
+        });
+
+        function rate() {
+            const selectedRate = document.getElementById("rate").value;
+            axios.post("https://api.everrest.educata.dev/shop/products/rate", {
+                "productId": urlSearch.get("id"),
+                "rate": selectedRate
+            }, {
+                headers: {
+                    "Authorization": "Bearer " + window.localStorage.getItem("token")
+                }
+
+            }).then(function (response) {
+                window.alert("Rate succeed!");
+            }).catch(function (error) {
+                window.alert("Error: " + error.response?.data?.error || "Unknown error");
+            });
+        }
+        function logout() {
+            window.localStorage.clear();
+            window.location.href = "Login.html";
+        }
+
+        window.onload = function () {
+            var token = window.localStorage.getItem("token");
+
+            if (token == null) {
+                document.getElementsByClassName("logout")[0].style.display = "none";
+            } else {
+                document.getElementsByClassName("logout")[0].style.display = "block";
+                document.getElementById("login").style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

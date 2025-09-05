@@ -1,0 +1,51 @@
+@-webkit-keyframes mymove {
+    from {
+        
+        font-size: 20px;
+    }
+  to {
+       
+       font-size: 50px;
+    }
+  
+}
+@-moz-keyframes mymove{
+     from {
+        
+        font-size: 20px;
+    }
+  to {
+      
+       font-size: 50px;
+    }
+}
+@-ms-keyframes mymove{
+    from {
+        
+        font-size: 20px;
+    }
+  to {
+      
+       font-size: 50px;
+    }
+}
+@-0-keyframes mymove {
+     from {
+        
+        font-size: 20px;
+    }
+  to {
+       
+       font-size: 50px;
+    }
+}
+@keyframes mymove {
+     from {
+       
+        font-size: 20px;
+    }
+  to {
+       
+       font-size: 50px;
+    }
+}
